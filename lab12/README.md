@@ -190,6 +190,55 @@ int main(){
 *Напишите программу, которая продемонстрирует разницу между
 присваиванием* ```x=y``` *и* ```*x=*y```.
 
+```c++
+#include <iostream>
+#include "box.cpp"
+using namespace std;
+
+int main() {
+    box *x = new box(10, 6, 3);
+    box *y = new box(8, 8, 8);
+
+    std::cout << "x: volume = " << x->V() << ", surface = " << x->S() << std::endl;
+    std::cout << "y: volume = " << y->V() << ", surface = " << y->S() << std::endl;
+    std::cout << "x = " << x << ", y = " << y << std::endl;
+
+    x = y;
+
+    std::cout << "After x = y" << std::endl;
+    std::cout << "x: volume = " << x->V() << ", surface = " << x->S() << std::endl;
+    std::cout << "y: volume = " << y->V() << ", surface = " << y->S() << std::endl;
+    std::cout << "x = " << x << ", y = " << y << std::endl;
+
+    box *a = new box(10, 6, 3);
+    box *b = new box(8, 8, 8);
+
+    std::cout << "a: volume = " << a->V() << ", surface = " << a->S() << std::endl;
+    std::cout << "b: volume = " << b->V() << ", surface = " << b->S() << std::endl;
+    std::cout << "a = " << a << ", b = " << b << std::endl;
+
+    *a = *b;
+
+    std::cout << "After *a = *b" << std::endl;
+    std::cout << "a: volume = " << a->V() << ", surface = " << a->S() << std::endl;
+    std::cout << "b: volume = " << b->V() << ", surface = " << b->S() << std::endl;
+    std::cout << "a = " << a << ", b = " << b << std::endl;
+
+    delete x;
+    delete a;
+    delete b;
+
+    return 0;
+}
+```
+
+<img width="344" height="242" alt="image" src="https://github.com/user-attachments/assets/50235381-d8a1-4683-bec5-695ccadadb34" />
+
+После присваивания x = y:  
+`x` и `y` указывают на один объект и соответственно имеют одинаковые значения.
+
+После присваивания *a = *b:  
+`a` и `b` указывают на разные объекты но имеют одинаковые значения.
 
 ### Задание 6 **(3)**
 
@@ -208,6 +257,69 @@ private :
 * *работала инициализация* ```rational r = 3;```
 * *работала инициализация* ```rational r(-2, 3);```
 * *работала инициализация* ```rational t = r;```
+
+rational.cpp
+
+```c++
+#include <iostream>
+using namespace std;
+
+class rational {
+private:
+    long long nom;
+    unsigned long long denom;
+
+public:
+    rational():nom(0), denom(1) {}
+
+    rational(long long n):nom(n), denom(1) {}
+
+    rational(long long n, unsigned long long d):nom(n), denom(d) {}
+
+    rational(const rational &other):nom(other.nom), denom(other.denom) {}
+
+    void print() const {
+        if (denom == 1)
+            std::cout << nom;
+        else
+            std::cout << nom << "/" << denom;
+    }
+};
+```
+
+06.cpp
+
+```c++
+#include <iostream>
+#include "rational.cpp"
+using namespace std;
+
+int main() {
+    rational r1;
+    std::cout << "r1: ";
+    r1.print();
+    std::cout << std::endl;
+
+    rational r2 = 3;
+    std::cout << "r2 = 3: ";
+    r2.print();
+    std::cout << std::endl;
+
+    rational r3(-2, 3);
+    std::cout << "r3(-2, 3): ";
+    r3.print();
+    std::cout << std::endl;
+
+    rational r4 = r3;
+    std::cout << "r4 = r3: ";
+    r4.print();
+    std::cout << std::endl;
+
+    return 0;
+}
+```
+
+<img width="165" height="86" alt="image" src="https://github.com/user-attachments/assets/f63bc9d4-2e07-4344-911b-cc559c34434c" />
 
 ### Задание 7 **(2)**
 
@@ -316,8 +428,71 @@ print(r.square)
 *Объект должен создаваться с типом* **Rectangle**, *а после изменить тип
 на* **Segment**.
 
+```python
+import math
+
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __str__(self):
+        return '(' + str(self.x) + ', ' + str(self.y) + ')'
+
+
+class Rectangle:
+    def __init__(self, a, b):
+        self.topleft = a
+        self.bottomright = b
+
+    def __str__(self):
+        return '|' + str(self.topleft) + '-' + str(self.bottomright) + '|'
+
+    def square(self):
+        return abs((self.topleft.x - self.bottomright.x) *
+                   (self.topleft.y - self.bottomright.y))
+
+
+class Segment:
+    def __init__(self, c, d):
+        self.start = c
+        self.end = d
+
+    def __str__(self):
+        return '[' + str(self.start) + '-' + str(self.end) + ']'
+
+    def length(self):
+        dx = self.end.x - self.start.x
+        dy = self.end.y - self.start.y
+        return math.sqrt(dx * dx + dy * dy)
+
+
+obj = Rectangle(Point(0, 10), Point(10, 0))
+print("Тип объекта:", type(obj).__name__)
+print("obj =", obj)
+print("Площадь прямоугольника:", obj.square())
+#print(obj.length()) 
+
+print()
+
+obj = Segment(Point(0, 0), Point(3, 4))
+print("Тип объекта:", type(obj).__name__)
+print("obj =", obj)
+print("Длина отрезка:", obj.length())
+# print(obj.square())
+```
+
+<img width="262" height="139" alt="image" src="https://github.com/user-attachments/assets/07fec916-25ec-4600-a27b-cb20f7609850" />
+
 *Проверьте работу методов до и после изменения типа.*
 
+Раскомментирую строку вызывающую метод Segment у объекта типа Rectangle:
+
+<img width="511" height="33" alt="image" src="https://github.com/user-attachments/assets/5ef1a6a2-9534-48e4-b346-00a6e7ace5d4" />
+
+Раскомментирую строку вызывающую метод Rectangle у объекта типа Segment:
+
+<img width="486" height="26" alt="image" src="https://github.com/user-attachments/assets/f7a613f6-3bf7-4ae1-8f05-41ea5573139a" />
 
 ## Дополнительные задания
 
