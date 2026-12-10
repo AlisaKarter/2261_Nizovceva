@@ -13,6 +13,7 @@
 *Добавьте в класс метод* **print** для вывода размеров коробки.
 
 *Проверьте работу методов.*
+
 box.hpp
 
 ```
@@ -46,6 +47,7 @@ void box::print() {
 ```
 
 01.cpp
+
 ```c++
 #include <iostream>
 #include "box.hpp"
@@ -57,6 +59,8 @@ int main() {
     return 0;
 }
 ```
+
+<img width="186" height="138" alt="image" src="https://github.com/user-attachments/assets/c83a3f0c-4d34-4524-8846-0aa6a5358586" />
 
 ### Задание 2 **(2)**
 
@@ -70,6 +74,7 @@ int main() {
 *Проверьте работу методов.*
 
 extbox.hpp
+
 ```
 #include "box.hpp"
 class extbox : public box {
@@ -97,6 +102,7 @@ void extbox::print() {
 ```
 
 02.cpp
+
 ```
 #include <iostream>
 #include "box.hpp"
@@ -109,6 +115,8 @@ int main() {
     return 0;
 }
 ```
+
+<img width="207" height="165" alt="image" src="https://github.com/user-attachments/assets/2b64ae44-197e-401e-9d55-36801ecdc010" />
 
 ### Задание 3 **(2)**
 
@@ -141,13 +149,14 @@ int main() {
 }
 ```
 
+<img width="238" height="306" alt="image" src="https://github.com/user-attachments/assets/9f37d522-ef1c-4130-8db7-a2bf2e7959e7" />
+
 Выводы:
 
 * Поля объектов box и extbox располагаются в памяти последовательно, начиная с полей базового класса и заканчивая полями наследника.  
 * Объекты на стеке (a, b) имеют адреса в одной области памяти, а объекты в куче (x, y) — в совершенно другой, значительно удалённой от стека.  
 * Адреса полей внутри одного объекта идут подряд с шагом, равным размеру типа double (8 байт).
 * Объект extbox содержит все поля box плюс дополнительное поле, которое располагается в памяти сразу после полей базового класса.
-
 
 ### Задание 4 **(2)**
 
@@ -160,6 +169,8 @@ box *y = new extbox(10, 6, 3, 1);
 *Как компилятор определяет из какого класса следует вызвать метод?*
 
 *В отчет запишите выводы.*
+
+<img width="146" height="81" alt="image" src="https://github.com/user-attachments/assets/54d41135-e064-4579-987d-8d917bed666c" />
 
 ```
 #include <iostream>
