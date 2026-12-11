@@ -212,12 +212,101 @@ int main() {
 
 *В отчет запишите выводы.*
 
+box.hpp
+
+```
+#include <iostream>
+
+class box {
+protected:
+    double length;
+    double widht;
+    double height;
+public:
+    box(double _length, double _widht, double _height) :
+        length(_length), widht(_widht), height(_height) {
+    }
+    virtual double volume();
+    void addr();
+    void print();
+};
+
+double box::volume() {
+    return length * widht * height;
+}
+
+void box::addr() {
+    std::cout << "Length = " << &length << std::endl;
+    std::cout << "Widht = " << &widht << std::endl;
+    std::cout << "Height = " << &height << std::endl;
+}
+
+void box::print() {
+    std::cout << "Length = " << length << std::endl;
+    std::cout << "Widht = " << widht << std::endl;
+    std::cout << "Height = " << height << std::endl;
+}
+```
+
+05.cpp
+
+```
+#include <iostream>
+#include "box.hpp"
+#include "extbox.hpp"
+int main() {
+    box a(10,6,5);
+    extbox b(10,6,5,1);
+    box *x = new box(10,6,5);
+    box *y = new extbox(10,6,5,1);
+    std::cout << "&a = " << &a << " object size = " << sizeof(a) << std::endl;
+    a.addr();
+    std::cout << "&b = " << &b << " object size = " << sizeof(b) << std::endl;
+    b.addr();
+    std::cout << "box->volume() = " << b.box::volume() << std::endl;
+    std::cout << "extbox->volume() = " << b.extbox::volume() << std::endl;
+    return 0;
+}
+```
+
+<img width="327" height="236" alt="image" src="https://github.com/user-attachments/assets/bd2049c0-5972-426f-afd3-8abc93589edb" />
+
+Изменился размер и добавилось новое поле (указатель на таблицу виртуальных методов) в начале.
+У каждого класса своя таблица виртуальных методов.
+
 ### Задание 6 **(3)**
 
 *Напишите программу, в которой будет создаваться вектор из 8 объектов классов* **box** и **extbox**. 
 *В векторе должны храниться указатели на объекты различных классов. Далее требуется упорядочить коробки
 в векторе по возрастанию их объема.* *После сортировки программа должна выводить размеры коробок.*
 
+```
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include "box.hpp"
+#include "extbox.hpp"
+int main() {
+    std::vector<box*> boxes = {new box(10, 8, 3), new box(1, 1, 1), new box(20, 10 ,5), new box(8, 16, 16),
+    new extbox(10, 10, 5, 1), new extbox(30, 18, 8, 3), new extbox(10, 10, 10, 2), new extbox(8, 8, 8, 3)};
+    std::sort(boxes.begin(), boxes.end(), [](box *a, box *b){
+                                                return a->volume() < b->volume();
+    });
+
+    for(auto b: boxes){
+        b->print();
+        std::cout << "volume = " << b->volume() << std::endl;
+        std::cout << "-------------------" << std::endl;
+    }
+    for(auto b: boxes){
+        delete b;
+    }
+    boxes.clear();
+    return 0;
+}
+```
+
+<img width="215" height="829" alt="image" src="https://github.com/user-attachments/assets/1aa84a38-7744-4160-a430-7bc6dd1db6fc" />
 
 ### Задание 7 **(4)**
 
