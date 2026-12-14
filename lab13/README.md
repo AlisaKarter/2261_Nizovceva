@@ -330,6 +330,113 @@ int main() {
 
 *В отчет запишите выводы.*
 
+07.cpp
+
+```
+#include <iostream>
+#include "box.hpp"
+#include "extbox.hpp"
+#include "contents.hpp"
+#include "package.hpp"
+
+int main() {
+    package pkg_stack(10, 8, 5, 1, 100, true);
+    std::cout << "&pkg_stack = " << &pkg_stack << " size = " << sizeof(pkg_stack) << std::endl;
+    pkg_stack.addr();
+    std::cout << "delivery_price = " << pkg_stack.delivery_price() << std::endl;
+
+    std::cout << std::endl;
+
+    package *pkg_heap = new package(10, 8, 5, 1, 100, true);
+    std::cout << "pkg_heap = " << pkg_heap << " size = " << sizeof(*pkg_heap) << std::endl;
+    pkg_heap->addr();
+    std::cout << "delivery_price = " << pkg_heap->delivery_price() << std::endl;
+
+    std::cout << std::endl;
+
+    box *p_box = pkg_heap;
+    extbox *p_extbox = pkg_heap;
+    contents *p_contents = pkg_heap;
+
+    std::cout << "box* = " << p_box << std::endl;
+    std::cout << "extbox* = " << p_extbox << std::endl;
+    std::cout << "contents* = " << p_contents << std::endl;
+
+    delete pkg_heap;
+    return 0;
+}
+```
+
+contents.hpp
+
+```
+#include <iostream>
+
+class contents {
+private:
+    int price;
+    bool fragility;
+public:
+    contents(int _price, bool _fragility) :
+        price(_price), fragility(_fragility) {
+    }
+    virtual double delivery_price();
+    virtual void addr();
+};
+
+double contents::delivery_price() {
+    return 0;
+}
+
+void contents::addr() {
+    std::cout << "Price = " << &price << std::endl;
+    std::cout << "Fragility = " << &fragility << std::endl;
+}
+```
+
+package.hpp
+
+```
+#include "extbox.hpp"
+#include "contents.hpp"
+
+class package : public extbox, public contents {
+public:
+    package(double _length, double _widht, double _height,
+            double _thickness, int _price, bool _fragility) :
+        extbox(_length, _widht, _height, _thickness),
+        contents(_price, _fragility) {
+    }
+    double delivery_price() override {
+        double volume = extbox::volume();
+        double base_price = contents::delivery_price();
+        return base_price + volume * 0.01;
+    }
+    void addr() {
+        extbox::addr();
+        contents::addr();
+    }
+};
+```
+
+<img width="308" height="359" alt="image" src="https://github.com/user-attachments/assets/769fe3f6-f803-4004-85f9-485d3a02300e" />
+
+Выводы:
+
+Размер объекта package равен сумме размеров всех полей базовых классов плюс два указателя на таблицы виртуальных методов — по одному для каждого базового класса с виртуальными функциями.
+
+Расположение полей в памяти идёт последовательно: сначала поля первого базового класса (extbox, который сам наследует box), затем поля второго базового класса (contents).
+
+Указатели разных типов на один и тот же объект имеют разные значения:  
+box* и extbox* указывают на начало объекта (адрес совпадает с адресом объекта)  
+contents* указывает на смещение внутри объекта, где начинаются поля contents (после полей extbox)
+
+Сложности множественного наследования в C++:  
+Если два базовых класса наследуются от одного общего предка, поля предка дублируются  
+Если оба базовых класса имеют метод с одинаковым именем, нужно явно указывать, какой метод вызывать (через base_class::method())  
+Указатель на производный класс не всегда совпадает с указателем на базовый класс, что усложняет приведение типов  
+Каждый базовый класс со своими виртуальными методами добавляет свой указатель на таблицу виртуальных функций, увеличивая размер объекта
+
 ### Задание 8 **(3)**
 
 *Напишите программу, в которой объявите вектор из указателей типа* **box**. *Создайте несколько объектов разных типов*
@@ -337,6 +444,60 @@ int main() {
 Напишите программу, которая найдет количество объектов каждого из типов в векторе.*
 
 *В отчет запишите пояснения к работе программы.*
+
+```
+#include <iostream>
+#include <vector>
+#include "package.hpp"
+
+int main() {
+    std::vector<box*> boxes;
+
+    box *b1 = new box(10, 6, 3);
+    box *b2 = new box(8, 8, 8);
+    extbox *eb1 = new extbox(10, 8, 5, 1);
+    extbox *eb2 = new extbox(12, 10, 6, 2);
+    package *p1 = new package(10, 8, 5, 1, 100.0, true);
+    package *p2 = new package(15, 12, 8, 1.5, 200.0, false);
+
+    boxes.push_back(b1);
+    boxes.push_back(b2);
+    boxes.push_back(eb1);
+    boxes.push_back(eb2);
+    boxes.push_back(p1);
+    boxes.push_back(p2);
+
+    int box_count = 0;
+    int extbox_count = 0;
+    int package_count = 0;
+
+    for (box* b : boxes) {
+        if (dynamic_cast<package*>(b)) {
+            package_count++;
+        } else if (dynamic_cast<extbox*>(b)) {
+            extbox_count++;
+        } else {
+            box_count++;
+        }
+    }
+
+    std::cout << "How many objs:" << std::endl;
+    std::cout << "box: " << box_count << std::endl;
+    std::cout << "extbox: " << extbox_count << std::endl;
+    std::cout << "package: " << package_count << std::endl;
+
+    for (box* b : boxes) {
+        delete b;
+    }
+
+    return 0;
+}
+```
+
+<img width="130" height="81" alt="image" src="https://github.com/user-attachments/assets/3f10c9ae-d630-4816-853e-bfcc66f12afc" />
+
+Благодаря виртуальным методам, при вызове volume() или delivery_price() через указатель box* будет вызван метод фактического типа объекта.  
+Сначала проверяем package (наиболее производный класс), потом extbox, потом box. Если проверить extbox первым, он также сработает для package, так как package наследуется от extbox.
 
 ## Дополнительные задания
 
