@@ -131,6 +131,50 @@ int main() {
 
 *Проверьте работу функции на нескольких примерах с различными типами и предикатами.*
 
+```
+#include <iostream>
+#include <vector>
+#include <string>
+
+template <typename T, typename P>
+
+std::vector<T> filter(const std::vector<T> &v, P pred){
+	std::vector<T> res;
+	for(auto &x: v){
+		if(pred(x)){
+			res.push_back(x);
+		}
+	}
+	return res;	
+}
+
+int main(){
+	std::vector<int> v1 = {-6, 6, -5, 5, -4, 4, -3, 3, -2, 2, -1, 1, 0};
+	auto v2 = filter(v1, [](int x){
+			return x > 0;});
+	for(auto x: v2){
+		std::cout << x << ' ';
+	}
+	std::cout << std::endl;
+
+	auto v3 = filter(v2, [](int x){
+			return x % 2 == 1;});
+	for(auto x: v3){
+		std::cout << x << ' ';
+	}
+	std::cout << std::endl;
+
+	std::vector<std::string> v4 = {"hello", "world", "and", "goodbye"};
+	auto v5 = filter(v4, [](std::string s)
+				{return true;});
+	for(auto x: v5){
+		std::cout << x << ' '; 
+	}
+	std::cout << std::endl;
+}
+```
+
+<img width="328" height="93" alt="image" src="https://github.com/user-attachments/assets/4f5d2bc2-7b35-4f8b-9668-7ddaed2991ec" />
 
 ### Задание 3 **(2)**
 
@@ -292,6 +336,53 @@ int numerator<T>::count = 0;
 шаблонными параметрами. Проверьте, как работает нумерация. В
 частности, является ли нумерация объектов с разными типами сквозной. Объясните результаты.*
 
+```
+#include <iostream>
+#include <vector>
+#include <string>
+
+template <typename T>
+
+class numerator{
+	private:
+		int id;
+		T value;
+	public:
+		static int count;
+		numerator(const T &val) : value(val){
+			id = count;
+			count++;
+		}
+		int getid(){
+			return id;
+		}
+		T& getval(){
+			return value;
+		}	
+};
+
+template <typename T>
+int numerator<T>::count = 0;
+
+int main(){
+	numerator x = 10 , y = 20;
+	std::cout << "x " << x.getid () << " " << x.getval() << std::endl;
+	std::cout << "y " << y.getid () << " " << y.getval() << std::endl;
+	std::vector<numerator<int>> v = {5, 4, 3, 2, 1};
+	for(int i = 0; i < v.size(); i++){
+		std::cout << "v[" << i << "] = " << v[i].getid() << ' ' << v[i].getval() << std::endl; 
+	}
+	
+	numerator<std::string> s1 = std::string("hello"), s2 = std::string("goodbye");
+	std::cout << "s1" << s1.getid() << " " << s1.getval() << std::endl;
+	std::cout << "s2" << s2.getid() << " " << s2.getval() << std::endl;
+
+	
+	return 0;
+}
+```
+
+<img width="311" height="204" alt="image" src="https://github.com/user-attachments/assets/9f57d1cf-f3d2-4241-ae63-6d7dc1e90991" />
 
 ## Дополнительные задания
 
