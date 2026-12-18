@@ -14,6 +14,8 @@
 * *Сколько функций abs будет в исполняемом коде? Обоснуйте ответ.*
 * *Какие требования к типам предъявляет каждая из написанных вами функций?*
 
+_abs
+
 ```
 #include <iostream>
 #include <string>
@@ -46,6 +48,8 @@ int main() {
 Функция работает только с теми типами для которых определены операторы `-` и `<`
 
 <img width="336" height="101" alt="image" src="https://github.com/user-attachments/assets/cfd40d2a-50c3-4afb-b717-da8fed2de59e" />
+
+_min
 
 ```
 #include <iostream>
@@ -80,6 +84,8 @@ int main() {
 Функция работает с типами у которых определён оператор `<` и работает если типы сравниваемых переменных одинаковые.
 
 <img width="324" height="92" alt="image" src="https://github.com/user-attachments/assets/95fd3dc7-2992-4ba5-94d3-07cd867fdfca" />
+
+_sign
 
 ```
 #include <iostream>
