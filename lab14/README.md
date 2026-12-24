@@ -179,6 +179,7 @@ int main(){
 ### Задание 3 **(2)**
 
 *В чем ошибка следующей программы? Можно ли ее исправить?*
+
 ```
 #include <iostream>
 #include <tuple>
@@ -191,6 +192,23 @@ int main () {
 }
 ```
 
+Функция `std::get<i>(t)` требует, чтобы параметр i был константным выражением времени компиляции (constexpr). Переменная i находится в цикле for — это переменная времени выполнения, её значение неизвестно компилятору. Поэтому код не компилируется.
+
+Как можно исправить код:
+
+```
+#include <iostream>
+#include <tuple>
+	
+int main() {
+    std::tuple<int, int, double, double> t = {1, 2, 3.5, 4.5};
+    auto [a, b, c, d] = t;
+    std::cout << a << b << c << d << std::endl;
+    return 0;
+}
+```
+
+Явно распаковать кортеж
 
 ### Задание 4 **(2)**
 
@@ -205,6 +223,13 @@ std::vector <int> v(100, 0);
 std::vector v(100, 0);
 ```
 
+Объявления (1) и (3) допустимы начиная с C++98 (соответственно в C++11 и C++17 тоже допустимы), так как тип шаблона int указан явно в угловых скобках <>.  
+Объявления (2) и (4) допустимы только начиная с C++17, так как используют механизм CTAD (Class Template Argument Deduction) — автоматический вывод параметров шаблона класса из аргументов конструктора. До C++17 компилятор не мог определить, что std::vector v(100) означает std::vector<int> v(100).
+
+Различие между (1) и (3):  
+std::vector<int> v(100); — создаёт вектор из 100 элементов со значениями по умолчанию (для int это 0).  
+std::vector<int> v(100, 0); — создаёт вектор из 100 элементов, явно инициализированных значением 0.  
+В данном случае результат одинаковый, но значения по умолчанию могут отличаться от явно указанного.  
 
 ### Задание 5 **(3)**
 
@@ -237,6 +262,62 @@ int main () {
     return 0;
 }
 ```
+
+05.cpp
+
+```
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <tuple>
+#include <string>
+#include <algorithm>
+
+int main() {
+    std::ifstream in("input.txt");
+    std::ofstream out("output.txt");
+
+    int n;
+    in >> n;
+    in.ignore();
+
+    std::vector<std::tuple<std::string, int, int, int>> cars;
+
+    for (int i = 0; i < n; i++) {
+        std::string brand;
+        int year, mileage, price;
+        std::getline(in, brand);
+        in >> year >> mileage >> price;
+        in.ignore();
+        cars.push_back(std::make_tuple(brand, year, mileage, price));
+    }
+
+    std::sort(cars.begin(), cars.end(), [](const auto& a, const auto& b) {
+        return std::get<3>(a) < std::get<3>(b);
+    });
+
+    out << n << std::endl;
+    for (const auto& car : cars) {
+        out << std::get<0>(car) << std::endl;
+        out << std::get<1>(car) << " " << std::get<2>(car) << " " << std::get<3>(car) << std::endl;
+    }
+
+    return 0;
+}
+```
+
+input.txt
+
+<img width="225" height="138" alt="image" src="https://github.com/user-attachments/assets/9291505a-e4fd-41e0-8057-a5a50e67ea7f" />
+
+output.txt
+
+<img width="202" height="128" alt="image" src="https://github.com/user-attachments/assets/2a85d685-a0b1-4e2d-a494-d1ed057253de" />
+
+Используем `std::ifstream` для чтения из файла. После считывания числа n вызываем `in.ignore()`, чтобы пропустить символ перехода на новую строку, иначе `std::getline` считает пустую строку.  
+Данные об автомобилях хранятся в векторе кортежей `std::tuple<std::string, int, int, int>`, где элементы кортежа — это марка, год, пробег и цена.  
+Используем `std::sort` с лямбда-функцией. Сравниваем кортежи по элементу с индексом 3 (цена) с помощью `std::get<3>`.  
+Используем `std::ofstream` для записи в файл. Проходим по отсортированному вектору циклом `for (const auto& car : cars)` и выводим элементы кортежа через `std::get`.  
 
 ### Задание 6 **(3)**
 
